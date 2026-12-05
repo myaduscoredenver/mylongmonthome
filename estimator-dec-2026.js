@@ -10,6 +10,12 @@ function decemberEstimate(key, data) {
     let purchaseDate = subject.q;
     for (const [address, date, price] of decemberClosings) {
         if (address === key) {
+            // The December snapshot uses a screened own-property closing within 90 days.
+            if (date >= '2026-09-06' && date <= '2026-12-05') {
+                return {...subject, recentClosing: date, p: price, q: date, vm: price,
+                    eg: 0, gp: 0, vl: null, vh: null, cf: null, c: [], cc: 0,
+                    vr: 'This home closed within 90 days of the December 5 update. Its MLS closing price is the basis for the displayed value.'};
+            }
             purchase = price;
             purchaseDate = date;
             continue;
