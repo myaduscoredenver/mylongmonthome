@@ -215,7 +215,7 @@
                 </p>
 </div>
 </section>
-<script src="./estimator-dec-2026.js"></script>
+<script src="./estimator-dec-2026.js?v=2"></script>
 <!-- Calculator Section -->
 <section class="bg-white py-16 sm:py-24 border-t border-slate-200" id="home-value-calculator">
 <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -264,14 +264,14 @@
 </div>
 <!-- Main Value Card with Range -->
 <div class="bg-emerald-50 rounded-xl p-8 mb-8 border border-emerald-200">
-<p class="text-slate-600 text-sm font-medium mb-4">Your Home Value Estimate (August 2026)</p>
+<p class="text-slate-600 text-sm font-medium mb-4">Home value as of December 5, 2026</p>
 <!-- Estimate Display -->
 <div class="space-y-3 mb-8">
 <div class="bg-emerald-600 text-white rounded-lg p-5">
-<p class="text-emerald-100 text-xs font-semibold mb-1">Estimated Market Value</p>
+<p class="text-emerald-100 text-xs font-semibold mb-1" id="valueBasisLabel">Estimated Market Value</p>
 <p class="font-mono text-3xl sm:text-4xl font-semibold truncate" id="estimatedValueDisplay">$0</p>
 </div>
-<div class="grid sm:grid-cols-2 gap-3">
+<div class="grid sm:grid-cols-2 gap-3" id="modeledRangeCard">
 <div class="bg-white rounded-lg p-4 border border-slate-200">
 <p class="text-slate-500 text-xs font-semibold mb-1">Likely Selling Range</p>
 <p class="font-mono text-xl sm:text-2xl font-semibold text-navy-900 truncate" id="likelyRangeDisplay">$0–$0</p>
@@ -293,7 +293,7 @@
 </div>
 </div>
 <div class="bg-emerald-600 text-white rounded-xl p-6">
-<p class="text-emerald-100 text-sm font-medium mb-1">Estimated Equity</p>
+<p class="text-emerald-100 text-sm font-medium mb-1">Estimated change since purchase</p>
 <p class="font-mono text-4xl font-semibold equity-number" id="equityDisplay">$0</p>
 </div>
 </div>
@@ -303,7 +303,7 @@
 <p class="font-mono text-3xl font-semibold text-brass-700" id="renovationBoostDisplay">+$0</p>
 </div>
 <div class="bg-white rounded-xl p-6 mb-8 border border-slate-200" id="compBasisCard">
-<p class="text-navy-900 font-semibold mb-2">Comparable Sales Used</p>
+<p class="text-navy-900 font-semibold mb-2">Basis for this value</p>
 <p class="text-slate-700 text-sm" id="compBasisText">Loading comparable-sale details…</p>
 <div class="mt-4 space-y-2 text-sm" id="compList"></div>
 </div>
@@ -1490,9 +1490,10 @@ function calculateManual(){
     const purchaseYear=p.q?parseInt(String(p.q).slice(0,4)):null;
     currentCalculation={
         precomputed:true,
+        recentClosing:p.recentClosing,
         originalPrice:purchasePrice,
         currentValue:Number(p.vm),
-        equity:Number.isFinite(Number(p.eg))?Number(p.eg):(purchasePrice?Number(p.vm)-purchasePrice:null),
+        equity:p.eg!=null && Number.isFinite(Number(p.eg))?Number(p.eg):(purchasePrice?Number(p.vm)-purchasePrice:null),
         yearsOwned:purchaseYear?Math.max(0,2026-purchaseYear):null,
         renovationBoost:0,
         comps:Array.isArray(p.c)?p.c:[],
@@ -1508,6 +1509,11 @@ function calculateManual(){
 }
 function displayResults(property,manual=null){
     const data=currentCalculation;
+    const closing = data.recentClosing;
+    document.getElementById('valueBasisLabel').textContent = closing
+        ? 'MLS closing price · ' + parseIsoDate(closing).toLocaleDateString('en-US', {month:'long', day:'numeric', year:'numeric'})
+        : 'Estimated Market Value';
+    document.getElementById('modeledRangeCard').style.display = closing ? 'none' : '';
     const estimatedValue=Math.round(data.currentValue);
     const likelyLow=data.valueLow?Math.round(data.valueLow):Math.round(estimatedValue*.93);
     const likelyHigh=data.valueHigh?Math.round(data.valueHigh):Math.round(estimatedValue*1.07);
@@ -1517,7 +1523,7 @@ function displayResults(property,manual=null){
     document.getElementById('estimatedValueDisplay').textContent=formatCurrency(estimatedValue);
     document.getElementById('likelyRangeDisplay').textContent=`${formatCurrency(likelyLow)}–${formatCurrency(likelyHigh)}`;
     document.getElementById('confidenceDisplay').textContent=confidence;
-    document.getElementById('equityDisplay').textContent=Number.isFinite(Number(data.equity))?formatCurrency(data.equity):'Not available';
+    document.getElementById('equityDisplay').textContent=data.equity!=null && Number.isFinite(Number(data.equity))?formatCurrency(data.equity):'Not available';
     const rb=document.getElementById('renovationBoostCard'); if(rb)rb.classList.add('hidden');
     const basis=document.getElementById('compBasisText');
     const list=document.getElementById('compList');
@@ -1540,10 +1546,10 @@ function displayResults(property,manual=null){
     payload.append('Address',document.getElementById('addressInput').value||'Unknown');
     payload.append('Neighborhood Model',currentNeighborhood||'Unknown');
     payload.append('Comparable Sales Used',data.compCount||0);
-    payload.append('Comp Tier','Comp Engine v1 master valuation');
+    payload.append('Comp Tier',closing?'Recent MLS closing':'Comp Engine v1 master valuation');
     payload.append('Estimated Market Value',formatCurrency(estimatedValue));
-    payload.append('Likely Selling Range',`${formatCurrency(likelyLow)} to ${formatCurrency(likelyHigh)}`);
-    payload.append('Confidence',confidence);
+    if (!closing) payload.append('Likely Selling Range',`${formatCurrency(likelyLow)} to ${formatCurrency(likelyHigh)}`);
+    if (!closing) payload.append('Confidence',confidence);
     payload.append('Valuation Reason',data.valuationReason||'');
     fetch('https://formspree.io/f/mlgqdnan',{method:'POST',body:payload,headers:{Accept:'application/json'}}).catch(()=>{});
 }
