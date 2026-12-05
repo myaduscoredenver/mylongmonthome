@@ -215,13 +215,14 @@
                 </p>
 </div>
 </section>
+<script src="./estimator-dec-2026.js"></script>
 <!-- Calculator Section -->
 <section class="bg-white py-16 sm:py-24 border-t border-slate-200" id="home-value-calculator">
 <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
 <div class="text-center mb-10 sm:mb-14">
 <p class="text-brass-600 font-mono font-semibold text-sm tracking-widest uppercase mb-3">Home Value Estimator</p>
 <h2 class="font-serif text-3xl md:text-4xl font-semibold text-navy-900 mb-4">What's Your Longmont Home Worth Today?</h2>
-<p class="text-lg text-slate-600 max-w-2xl mx-auto">Enter your address to see an estimated value range built from Longmont market data.</p>
+<p class="text-lg text-slate-600 max-w-2xl mx-auto">Enter your address to see an estimated value range based on Longmont closed sales through December 5, 2026.</p>
 </div>
 <!-- Address Lookup -->
 <div class="bg-white rounded-xl border border-slate-200 p-8 mb-8">
@@ -1521,12 +1522,12 @@ function displayResults(property,manual=null){
     const basis=document.getElementById('compBasisText');
     const list=document.getElementById('compList');
     if(Array.isArray(data.comps) && data.comps.length){
-        basis.textContent=`Here are the ${data.comps.length} strongest comparable sales used in the valuation:`;
+        basis.textContent=data.valuationReason || `Here are the ${data.comps.length} strongest comparable sales used in the valuation:`;
         const dateLabel=(raw)=>{ if(!raw) return 'Date unavailable'; const d=new Date(raw+'T00:00:00'); return Number.isNaN(d.getTime())?raw:d.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}); };
         const detail=(c)=>[c.s?`${Number(c.s).toLocaleString()} sq ft`:null,c.b!==null&&c.b!==undefined?`${c.b} bed${Number(c.b)===1?'':'s'}`:null,c.t!==null&&c.t!==undefined?`${c.t} bath${Number(c.t)===1?'':'s'}`:null].filter(Boolean).join(' • ');
         list.innerHTML=data.comps.map(c=>`<div class="rounded-lg border border-slate-200 bg-slate-50 px-4 py-3"><div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1"><span class="font-semibold text-navy-900">${c.a||'Comparable sale'}</span><span class="font-semibold text-navy-900">${formatCurrency(c.p)}</span></div><div class="text-slate-600 mt-1">Sold ${dateLabel(c.d)}${detail(c)?` • ${detail(c)}`:''}</div></div>`).join('');
     } else {
-        basis.textContent=`Comp Engine v1 used ${data.compCount||0} comparable sales to estimate this property.`;
+        basis.textContent=data.valuationReason || `Comp Engine v1 used ${data.compCount||0} comparable sales to estimate this property.`;
         if(list) list.innerHTML='';
     }
     const realityCard=document.getElementById('marketRealityCard'); if(realityCard)realityCard.classList.add('hidden');
@@ -1616,7 +1617,7 @@ function renderGuidedPropertySummary(){
  document.getElementById('propertySummary').innerHTML=`<p class="font-semibold text-navy-900 mb-2">${p.a||addressInput.value}</p><p class="text-sm text-slate-700 leading-7">${pieces.join('<br>')}</p>`;
 }
 function selectAddress(key){
- const p=window.HOME_ESTIMATOR_DATA.properties[key];
+ const p=decemberEstimate(key,window.HOME_ESTIMATOR_DATA);
  if(!p)return;
  currentPropertyKey=key;
  currentProperty={...p};
