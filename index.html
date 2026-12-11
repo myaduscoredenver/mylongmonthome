@@ -417,6 +417,35 @@ See the Full Longmont Market Update
 </div>
 </section>
 
+<section hidden id="longmont-history" aria-labelledby="longmont-history-heading" class="bg-[#faf9f6] py-12 sm:py-16 border-t border-slate-200">
+<div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+<div class="text-center mb-7">
+<p class="text-brass-600 font-mono font-semibold text-sm tracking-widest uppercase mb-3">Longmont Through Time</p>
+<h2 id="longmont-history-heading" class="font-serif text-3xl md:text-4xl font-semibold text-navy-900 mb-4">160 Years of Longmont, in 26 Seconds</h2>
+<p class="text-lg text-slate-600 max-w-3xl mx-auto">Watch Longmont's development from 1866 to 2026 and explore how estimated property values have changed since 2000.</p>
+</div>
+<div class="overflow-hidden rounded-xl bg-[#101619] border border-slate-200 shadow-sm">
+<video id="longmont-history-video" class="block w-full h-auto" width="1280" height="720" controls playsinline preload="none" aria-label="Animated map of Longmont development and estimated property values">
+Your browser does not support embedded video.
+</video>
+</div>
+<p class="text-sm text-slate-600 mt-4 leading-relaxed">Historical parcel and MLS comparable-sale visualization. Mapped values are estimates, not individual appraisals or a record of every property's sale price.</p>
+</div>
+</section>
+<script>
+(function(){
+ const section=document.getElementById('longmont-history');
+ const video=document.getElementById('longmont-history-video');
+ const src='/longmont-history.mp4';
+ fetch(src,{method:'HEAD'}).then(function(response){
+  if(response.ok && /^video\//i.test(response.headers.get('content-type')||'')){
+   video.src=src;
+   section.hidden=false;
+  }
+ }).catch(function(){});
+})();
+</script>
+
 <section class="bg-[#e9e2d2] py-16 sm:py-24" id="calculator">
 <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
 <div class="text-center mb-10 sm:mb-16">
