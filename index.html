@@ -436,13 +436,31 @@ Your browser does not support embedded video.
 (function(){
  const section=document.getElementById('longmont-history');
  const video=document.getElementById('longmont-history-video');
- const src='/longmont-history.mp4';
- fetch(src,{method:'HEAD'}).then(function(response){
-  if(response.ok && /^video\//i.test(response.headers.get('content-type')||'')){
-   video.src=src;
-   section.hidden=false;
+ const versions=[
+  {src:'/longmont-through-time-v6.mp4',latest:true},
+  {src:'/longmont-history.mp4',latest:false}
+ ];
+ async function loadHistory(){
+  for(const version of versions){
+   try{
+    const response=await fetch(version.src,{method:'HEAD'});
+    if(!response.ok || !/^video\//i.test(response.headers.get('content-type')||'')) continue;
+    if(version.latest){
+     section.querySelector('.text-brass-600').textContent='Longmont Through Time';
+     document.getElementById('longmont-history-heading').textContent='159 Years of Longmont’s Growth in 50 Seconds';
+     section.querySelector('.text-lg').textContent='Journey from historic Old Town to the neighborhoods of today. Explore Longmont’s residential development, population growth and changing geography from 1866 to 2025.';
+     section.querySelector('.leading-relaxed').textContent='Created by James Taylor. Based on current parcel geometry, recorded construction years and U.S. Census population data. Historical population figures between census years are interpolated; geographic reference lines are generalized.';
+     video.width=1920;
+     video.height=1080;
+     video.setAttribute('aria-label','Longmont Through Time: 159 years of residential development and population growth');
+    }
+    video.src=version.src;
+    section.hidden=false;
+    return;
+   }catch(error){}
   }
- }).catch(function(){});
+ }
+ loadHistory();
 })();
 </script>
 
