@@ -420,7 +420,7 @@ See the Full Longmont Market Update
 <section hidden id="longmont-history" aria-labelledby="longmont-history-heading" class="bg-[#faf9f6] py-12 sm:py-16 border-t border-slate-200">
 <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
 <div class="text-center mb-7">
-<p class="text-brass-600 font-mono font-semibold text-sm tracking-widest uppercase mb-3">Greater West Old Town Longmont Through Time</p>
+<p class="text-brass-600 font-mono font-semibold text-sm tracking-widest uppercase mb-3">Episode 1 · Longmont Through Time</p>
 <h2 id="longmont-history-heading" class="font-serif text-3xl md:text-4xl font-semibold text-navy-900 mb-4">160 Years of Greater West Old Town Longmont, in 26 Seconds</h2>
 <p class="text-lg text-slate-600 max-w-3xl mx-auto">Watch Greater West Old Town Longmont's development from 1866 to 2026 and explore how estimated property values have changed since 2000.</p>
 </div>
@@ -446,7 +446,7 @@ Your browser does not support embedded video.
     const response=await fetch(version.src,{method:'HEAD'});
     if(!response.ok || !/^video\//i.test(response.headers.get('content-type')||'')) continue;
     if(version.latest){
-     section.querySelector('.text-brass-600').textContent='Longmont Through Time';
+     section.querySelector('.text-brass-600').textContent='Episode 1 · Longmont Through Time';
      document.getElementById('longmont-history-heading').textContent='159 Years of Longmont’s Growth in 50 Seconds';
      section.querySelector('.text-lg').textContent='Journey from historic Old Town to the neighborhoods of today. Explore Longmont’s residential development, population growth and changing geography from 1866 to 2025.';
      section.querySelector('.leading-relaxed').textContent='Created by James Taylor. Based on current parcel geometry, recorded construction years and U.S. Census population data. Historical population figures between census years are interpolated; geographic reference lines are generalized.';
@@ -461,6 +461,35 @@ Your browser does not support embedded video.
   }
  }
  loadHistory();
+})();
+</script>
+
+<section hidden id="longmont-values" aria-labelledby="longmont-values-heading" class="bg-[#faf9f6] pb-12 sm:pb-16">
+<div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+<div class="border-t border-slate-200 pt-10 sm:pt-12 text-center mb-7">
+<p class="text-brass-600 font-mono font-semibold text-sm tracking-widest uppercase mb-3">Episode 2 · Longmont Home Values Through Time</p>
+<h2 id="longmont-values-heading" class="font-serif text-3xl md:text-4xl font-semibold text-navy-900 mb-4">The Changing Price of Home: 2000–2026</h2>
+<p class="text-lg text-slate-600 max-w-3xl mx-auto">Explore 27 years of detached home values in Longmont in 75 seconds. Follow the Great Recession, the pandemic housing boom and neighborhood price milestones through an animated map grounded in 26,687 matched historical sales.</p>
+</div>
+<div class="overflow-hidden rounded-xl bg-[#101619] border border-slate-200 shadow-sm">
+<video id="longmont-values-video" class="block w-full h-auto" width="1920" height="1080" controls playsinline preload="none" aria-label="Episode 2: Animated map of Longmont detached home values from 2000 to 2026">
+Your browser does not support embedded video.
+</video>
+</div>
+<p class="text-sm text-slate-600 mt-4 leading-relaxed">Created by James Taylor. Based on historical MLS transactions and quarterly modeled parcel values. Colors represent estimated nominal home values, not individual appraisals; white flashes represent matched sales. Sales data through early December 2026.</p>
+</div>
+</section>
+<script>
+(function(){
+ const section=document.getElementById('longmont-values');
+ const video=document.getElementById('longmont-values-video');
+ const src='/Longmont_Home_Values_Through_Time_2000-2026.mp4';
+ fetch(src,{method:'HEAD'}).then(function(response){
+  if(response.ok && /^video\//i.test(response.headers.get('content-type')||'')){
+   video.src=src;
+   section.hidden=false;
+  }
+ }).catch(function(){});
 })();
 </script>
 
