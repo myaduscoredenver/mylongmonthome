@@ -386,14 +386,14 @@
 <div class="text-center mb-10 sm:mb-14">
 <p class="text-brass-600 font-mono font-semibold text-sm tracking-widest uppercase mb-3">Longmont Market Snapshot</p>
 <h2 class="font-serif text-3xl md:text-4xl font-semibold text-navy-900 mb-4">See what Longmont home values have really been doing.</h2>
-<p class="text-lg text-slate-600 max-w-3xl mx-auto">These two charts come straight from the same MLS data behind the full market update. They give homeowners the big picture before diving into the details.</p>
+<p class="text-lg text-slate-600 max-w-3xl mx-auto">These charts use the same reconciled MLS data as the full market update, covering detached and attached homes through December 31, 2026.</p>
 </div>
 <div class="grid lg:grid-cols-2 gap-6">
 <div class="home-market-card">
 <div class="flex justify-between items-start gap-4 flex-wrap mb-1">
 <div>
 <h3 class="font-serif text-xl font-semibold text-navy-900">Longmont's Average Sale Price, Over Time</h3>
-<p class="text-sm text-slate-500">Average closed sale price across Longmont, by year</p>
+<p class="text-sm text-slate-500">Average closed sale price across Longmont, detached and attached combined</p>
 </div>
 <span class="bg-navy-50 text-navy-800 text-xs font-bold px-3 py-1.5 rounded-full whitespace-nowrap" id="homePriceBadge">-</span>
 </div>
@@ -404,7 +404,7 @@
 <div class="flex justify-between items-start gap-4 flex-wrap mb-1">
 <div>
 <h3 class="font-serif text-xl font-semibold text-navy-900">Year-Over-Year Home Price Appreciation</h3>
-<p class="text-sm text-slate-500">How much the typical Longmont home gained or gave back in value each year</p>
+<p class="text-sm text-slate-500">Estimated annual value change from repeat sales of the same properties, detached and attached combined</p>
 </div>
 <span class="bg-navy-50 text-navy-800 text-xs font-bold px-3 py-1.5 rounded-full whitespace-nowrap" id="homeYoyBadge">-</span>
 </div>
@@ -1774,9 +1774,77 @@ addressInput.addEventListener('keypress',e=>{if(e.key==='Enter'){e.preventDefaul
 
 <script>
 const HOME_MARKET_DATA = {
-  years: [2006, 2007, 2008, 2009, 2010, 2011, 2012, 2013, 2014, 2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025, 2026],
-  avg_price: [288940, 279237, 249628, 240871, 255581, 244327, 258278, 284465, 305372, 342126, 387605, 422292, 461253, 469847, 508579, 590785, 648587, 657436, 666098, 638318, 637319],
-  yoy: [null, -0.9, -8.6, 0.4, 3.4, -3.3, 6.4, 11.1, 5.6, 13.0, 15.4, 9.3, 9.4, 1.6, 6.4, 16.3, 12.0, 1.2, -1.6, -2.5, -0.2]
+  "years": [
+    2006,
+    2007,
+    2008,
+    2009,
+    2010,
+    2011,
+    2012,
+    2013,
+    2014,
+    2015,
+    2016,
+    2017,
+    2018,
+    2019,
+    2020,
+    2021,
+    2022,
+    2023,
+    2024,
+    2025,
+    2026
+  ],
+  "avg_price": [
+    273990,
+    264403,
+    239714,
+    230106,
+    242382,
+    234691,
+    244081,
+    268463,
+    287873,
+    323594,
+    369531,
+    398363,
+    437649,
+    441097,
+    482458,
+    552687,
+    608144,
+    610932,
+    614769,
+    597467,
+    598443
+  ],
+  "yoy": [
+    null,
+    -3.5,
+    -3.8,
+    -1.1,
+    -0.5,
+    -2.6,
+    4.2,
+    9.8,
+    8.2,
+    13.7,
+    12.4,
+    9.5,
+    6.4,
+    3.8,
+    3.4,
+    20,
+    11.8,
+    -2.2,
+    2.3,
+    -2.3,
+    -1.5
+  ],
+  "count_2026": 1149,
+  "as_of": "2026-12-31"
 };
 function initHomepageMarketPreview(){
   const preview = document.getElementById('homepage-market-preview');
@@ -1877,26 +1945,26 @@ function initHomepageMarketPreview(){
     });
     const step = years.length > 14 ? 2 : 1;
     years.forEach((yr,i)=>{
-      if(i % step !== 0 && i !== years.length-1) return;
+      if((i % step !== 0 && i !== years.length-1) || (step > 1 && i === years.length-2)) return;
       const x = pad.l + gap + i*(barW+gap) + barW/2;
       const t = el(N,'text',{x:x,y:h-pad.b+22,'text-anchor':'middle','font-size':11,fill:'#8b8069','font-family':'Public Sans, sans-serif'});
       t.textContent = yr; svgEl.appendChild(t);
     });
     const lastI = values.length-1;
     const lastX = pad.l + gap + lastI*(barW+gap) + barW/2;
-    const lbl = el(N,'text',{x:lastX,y:y(values[lastI])-10,'text-anchor':'middle','font-size':13,'font-weight':700,fill:values[lastI] >= 0 ? color : '#9c5a3c','font-family':'Fraunces, Georgia, serif'});
+    const lbl = el(N,'text',{x:lastX+8,y:y(values[lastI])+(values[lastI]<0?16:-10),'text-anchor':'end','font-size':13,'font-weight':700,fill:values[lastI] >= 0 ? color : '#9c5a3c','font-family':'Fraunces, Georgia, serif'});
     lbl.textContent = fmt(values[lastI]); svgEl.appendChild(lbl);
     bars.forEach(({rect,targetY,targetH,v},i)=>setTimeout(()=>{ if(v >= 0){ rect.setAttribute('y', targetY); rect.setAttribute('height', targetH); } else { rect.setAttribute('y', zeroY); rect.setAttribute('height', targetH); } }, 140 + i*55));
   }
   const years = HOME_MARKET_DATA.years;
   const avg = HOME_MARKET_DATA.avg_price;
-  const yoyYears = HOME_MARKET_DATA.years.slice(1,-1);
-  const yoyVals = HOME_MARKET_DATA.yoy.slice(1,-1);
+  const yoyYears = HOME_MARKET_DATA.years.slice(1);
+  const yoyVals = HOME_MARKET_DATA.yoy.slice(1);
   const lastAvg = avg[avg.length-1];
-  document.getElementById('homePriceBadge').textContent = fmtMoney(lastAvg) + ' · 2026';
-  document.getElementById('homePriceInsight').innerHTML = `The average Longmont home sold for <b class="text-navy-800">${fmtMoney(lastAvg)}</b> so far in 2026, more than double the ${fmtMoney(avg[0])} average back in 2006.`;
-  document.getElementById('homeYoyBadge').textContent = fmtPct(yoyVals[yoyVals.length-1]) + ' · 2025';
-  document.getElementById('homeYoyInsight').innerHTML = `After a run of double-digit years, Longmont price growth settled to <b class="text-navy-800">${fmtPct(yoyVals[yoyVals.length-1])}</b> in 2025, a more normal pace than the double-digit surges of 2021 and 2022.`;
+  document.getElementById('homePriceBadge').textContent = fmtMoney(lastAvg) + ' · ' + years[years.length-1];
+  document.getElementById('homePriceInsight').innerHTML = `Across ${HOME_MARKET_DATA.count_2026.toLocaleString()} closed sales in 2026, the average sale price was <b class="text-navy-800">${fmtMoney(lastAvg)}</b>, ${fmtPct((lastAvg/avg[avg.length-2]-1)*100)} from 2025. Detached homes averaged $645,493 and attached homes $446,742.`;
+  document.getElementById('homeYoyBadge').textContent = fmtPct(yoyVals[yoyVals.length-1]) + ' · ' + yoyYears[yoyYears.length-1];
+  document.getElementById('homeYoyInsight').innerHTML = `Longmont's estimated home-price appreciation was <b class="text-navy-800">${fmtPct(yoyVals[yoyVals.length-1])}</b> in 2026 (detached −1.1%, attached −3.1%). The repeat-sales index estimates changes for comparable properties rather than changes in the mix of homes sold.`;
   let chartsDrawn = false;
   const renderCharts = ()=>{
     if(chartsDrawn) return; chartsDrawn = true;
